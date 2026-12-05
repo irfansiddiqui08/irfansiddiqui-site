@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaperChase: WhatsApp reminders that collect documents and fees for you</title>
+<meta name="description" content="PaperChase sends WhatsApp reminders for missing documents and fees, saves every file your clients send to Google Drive, and ticks it off in your sheet. For CA firms and schools.">
+<meta property="og:title" content="PaperChase: stop chasing clients for documents">
+<meta property="og:description" content="WhatsApp reminders for missing documents and fees. Files land in Google Drive and your sheet updates itself. For CA firms and schools.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://irfansiddiqui.com/paperchase/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ledger:#EDF1E8;      /* ledger-paper green-white */
+  --paper:#FFFFFF;
+  --ink:#14213D;         /* fountain-pen navy */
+  --ink-soft:#4A5672;
+  --rule:#C6D0BF;        /* ledger rule */
+  --stamp:#B3261E;       /* rubber-stamp red */
+  --got:#1E7A4C;         /* received green */
+  --chat:#E3F2DC;        /* outgoing chat bubble */
+  --radius-s:6px;
+  --font:"Schibsted Grotesk",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font);background:var(--ledger);color:var(--ink);font-size:17px;line-height:1.55}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--stamp);outline-offset:3px;border-radius:4px}
+
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+
+/* ---------- top bar */
+.bar{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.logo{font-weight:900;font-size:1.25rem;letter-spacing:-.02em;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo svg{width:28px;height:28px}
+.bar nav a{font-size:.95rem;text-decoration:none;color:var(--ink-soft);margin-left:20px}
+.bar nav a:hover{color:var(--ink);text-decoration:underline}
+@media (max-width:600px){.bar nav .hide-s{display:none}}
+
+/* ---------- hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px;align-items:center;padding:28px 0 64px}
+.hero h1{font-size:clamp(2.4rem,5.6vw,4.4rem);line-height:1.02;font-weight:850;letter-spacing:-.035em;max-width:12ch}
+.hero .lede{font-size:1.15rem;color:var(--ink-soft);margin:22px 0 30px;max-width:46ch}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;
+  padding:15px 22px;border-radius:999px;font-size:1rem;border:2px solid var(--ink)}
+.btn:hover{background:#0c1530}
+.btn svg{width:20px;height:20px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--paper)}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.fine{font-size:.9rem;color:var(--ink-soft);margin-top:14px}
+@media (max-width:900px){.hero{grid-template-columns:1fr;gap:36px;padding-top:12px}}
+
+/* ---------- live demo */
+.demo{background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.demo-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-bottom:1.5px solid var(--ink);flex-wrap:wrap}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;padding:2px}
+.seg button{font:inherit;font-size:.88rem;font-weight:700;border:0;background:transparent;color:var(--ink);padding:6px 14px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.replay{font:inherit;font-size:.88rem;background:none;border:0;color:var(--ink-soft);text-decoration:underline;cursor:pointer}
+.demo-body{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.3fr)}
+@media (max-width:640px){.demo-body{grid-template-columns:1fr}}
+
+.phone{background:#EFEAE2;padding:14px 12px;height:430px;display:flex;flex-direction:column;gap:8px;border-right:1.5px solid var(--ink);overflow:hidden}
+@media (max-width:640px){.phone{border-right:0;border-bottom:1.5px solid var(--ink);height:360px}}
+.phone-head{font-size:.8rem;color:var(--ink-soft);text-align:center;margin-bottom:4px}
+.msg{max-width:88%;padding:8px 10px;border-radius:10px;font-size:.88rem;line-height:1.4;box-shadow:0 1px 0 rgba(20,33,61,.12)}
+.msg.out{align-self:flex-start;background:var(--paper);border-top-left-radius:2px}
+.msg.in{align-self:flex-end;background:var(--chat);border-top-right-radius:2px}
+.msg .file{display:flex;align-items:center;gap:8px;font-weight:600}
+.msg .file i{font-style:normal;background:var(--stamp);color:#fff;font-size:.68rem;font-weight:800;padding:3px 5px;border-radius:3px}
+.msg .file.img i{background:var(--ink-soft)}
+.msg small{display:block;color:var(--ink-soft);font-size:.78rem;margin-top:3px}
+.msg .list{margin-top:6px;border-top:1px solid var(--rule);padding-top:6px;color:#0b6e99;font-weight:700;text-align:center}
+.msg .pick{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;background:var(--paper);font-weight:700}
+.msg{animation:pop .28s ease-out both}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.sheet{padding:14px;display:flex;flex-direction:column;gap:10px}
+.sheet-head{display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:700}
+.sheet-head .dot{width:14px;height:14px;border-radius:3px;background:var(--got);display:inline-block}
+table{border-collapse:collapse;width:100%;font-size:.8rem}
+th,td{border:1px solid var(--rule);padding:7px 4px;text-align:left;vertical-align:middle}
+th{font-weight:700;background:var(--ledger);font-size:.76rem}
+td:first-child{font-weight:600;line-height:1.25}
+td.cell{position:relative;height:40px;text-align:center}
+.tag{display:inline-block;font-size:.68rem;font-weight:700;padding:2px 5px;border-radius:999px}
+.tag.p{color:var(--stamp);background:#F7E3E1}
+.tag.r{color:var(--got);background:#DDEFE4}
+.tag.n{color:var(--ink-soft);background:var(--ledger)}
+tr.active td{background:#FFFBEA}
+.status{font-size:.8rem;color:var(--ink-soft);min-height:1.3em}
+
+/* the one memorable thing: the stamp */
+.stampmark{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.stampmark b{font-weight:900;font-size:.68rem;letter-spacing:.08em;color:var(--stamp);border:2px solid var(--stamp);border-radius:4px;padding:2px 5px;
+  transform:rotate(-9deg);background:rgba(255,255,255,.85);animation:thunk .42s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes thunk{0%{opacity:0;transform:rotate(-9deg) scale(2.4)}60%{opacity:1}100%{opacity:1;transform:rotate(-9deg) scale(1)}}
+
+/* ---------- sections */
+section{padding:72px 0;border-top:1.5px solid var(--rule)}
+h2{font-size:clamp(1.8rem,3.6vw,2.6rem);line-height:1.08;letter-spacing:-.025em;font-weight:800;max-width:22ch;margin-bottom:14px}
+.intro{color:var(--ink-soft);max-width:60ch;margin-bottom:36px}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1.5px solid var(--ink);border-radius:var(--radius-s);background:var(--paper)}
+.compare>div{padding:26px}
+.compare>div+div{border-left:1.5px solid var(--ink)}
+.compare h3{font-size:1.15rem;margin-bottom:14px}
+.compare ul{list-style:none;display:grid;gap:12px}
+.compare li{padding-left:28px;position:relative;max-width:46ch}
+.compare .before li::before{content:"";position:absolute;left:4px;top:.55em;width:12px;height:2px;background:var(--stamp)}
+.compare .after li::before{content:"";position:absolute;left:3px;top:.3em;width:7px;height:12px;border:solid var(--got);border-width:0 2.5px 2.5px 0;transform:rotate(40deg)}
+@media (max-width:760px){.compare{grid-template-columns:1fr}.compare>div+div{border-left:0;border-top:1.5px solid var(--ink)}}
+
+.steps{list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.steps li{counter-increment:s;border-top:3px solid var(--ink);padding-top:16px}
+.steps li::before{content:counter(s);display:block;font-weight:900;font-size:2.2rem;line-height:1;margin-bottom:10px;color:var(--stamp)}
+.steps h3{font-size:1.08rem;margin-bottom:6px}
+.steps p{color:var(--ink-soft);font-size:.96rem}
+@media (max-width:900px){.steps{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.steps{grid-template-columns:1fr}}
+
+.who{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.who article{background:var(--paper);border:1.5px solid var(--ink);border-radius:var(--radius-s);padding:28px}
+.who h3{font-size:1.4rem;letter-spacing:-.015em;margin-bottom:8px}
+.who p{color:var(--ink-soft);margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.chips span{font-size:.85rem;font-weight:600;border:1.5px solid var(--rule);border-radius:999px;padding:4px 11px;background:var(--ledger)}
+.price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-top:1.5px dashed var(--rule);padding-top:18px}
+.price strong{font-size:2rem;font-weight:850;letter-spacing:-.02em}
+.price span{color:var(--ink-soft);font-size:.95rem}
+@media (max-width:760px){.who{grid-template-columns:1fr}}
+.costnote{margin-top:22px;color:var(--ink-soft);font-size:.95rem;max-width:70ch}
+
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.trust h3{font-size:1.08rem;margin-bottom:6px}
+.trust p{color:var(--ink-soft);font-size:.96rem}
+@media (max-width:760px){.trust{grid-template-columns:1fr}}
+
+details{border-bottom:1.5px solid var(--rule);padding:16px 0;max-width:760px}
+summary{cursor:pointer;font-weight:700;font-size:1.05rem;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-weight:400;font-size:1.4rem;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--ink-soft);margin-top:10px;max-width:64ch}
+
+.final{background:var(--ink);color:#fff;border-top:0}
+.final h2{color:#fff}
+.final .intro{color:#C9D1E3}
+.final .btn{background:#fff;color:var(--ink);border-color:#fff}
+.final .btn:hover{background:var(--ledger)}
+footer{padding:28px 0;font-size:.9rem;color:var(--ink-soft)}
+footer a{color:var(--ink)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="bar">
+    <a class="logo" href="#top" aria-label="PaperChase home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="18" height="24" rx="2" fill="#fff" stroke="#14213D" stroke-width="2.2"/><path d="M9 10h10M9 15h10M9 20h6" stroke="#14213D" stroke-width="2"/><circle cx="23" cy="23" r="7" fill="#1E7A4C"/><path d="M19.8 23.2l2.2 2.2 4-4.4" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      PaperChase
+    </a>
+    <nav>
+      <a class="hide-s" href="#how">How it works</a>
+      <a class="hide-s" href="#pricing">Pricing</a>
+      <a href="#demo-cta" data-cta>Book a demo</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div>
+        <h1>Stop chasing clients for documents.</h1>
+        <p class="lede">PaperChase reminds each client on WhatsApp about only the documents they haven't sent. Every file they send is saved to their Google Drive folder and ticked off in your sheet. Your staff stop calling and start working.</p>
+        <div class="cta-row">
+          <a class="btn" href="#demo-cta" data-cta>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3a.4.4 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 12 12 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg>
+            Book a free demo
+          </a>
+          <a class="btn ghost" href="#how">See how it works</a>
+        </div>
+        <p class="fine">For CA firms and schools. Runs on your own WhatsApp number, Google Sheet and Drive.</p>
+      </div>
+
+      <div class="demo" aria-label="Live example of PaperChase">
+        <div class="demo-top">
+          <div class="seg" role="group" aria-label="Choose an example">
+            <button type="button" data-mode="ca" aria-pressed="true">CA firm</button>
+            <button type="button" data-mode="school" aria-pressed="false">School</button>
+          </div>
+          <button type="button" class="replay" id="replay">Play again</button>
+        </div>
+        <div class="demo-body">
+          <div class="phone" id="phone" aria-live="polite">
+            <div class="phone-head" id="phoneHead">Sharma &amp; Associates</div>
+          </div>
+          <div class="sheet">
+            <div class="sheet-head"><span class="dot" aria-hidden="true"></span><span id="sheetName">Client documents</span></div>
+            <table id="sheet"></table>
+            <p class="status" id="status"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>Document season, without the phone calls</h2>
+    <p class="intro">During ITR season or admissions, someone in your office spends half the day calling and messaging people for papers, then working out who sent what.</p>
+    <div class="compare">
+      <div class="before">
+        <h3>Today</h3>
+        <ul>
+          <li>Staff call and message every client, one by one, every few days.</li>
+          <li>Files arrive as IMG_2041.jpg in a personal WhatsApp, mixed with everything else.</li>
+          <li>Nobody is sure who has sent Form 16 and who hasn't.</li>
+          <li>Fee follow-ups feel awkward, so they get put off.</li>
+        </ul>
+      </div>
+      <div class="after">
+        <h3>With PaperChase</h3>
+        <ul>
+          <li>Each client gets a polite WhatsApp reminder listing only what is still missing.</li>
+          <li>Files go straight into that client's folder in your Google Drive, named properly.</li>
+          <li>Your sheet shows Pending or Received for every document, updated by itself.</li>
+          <li>Fee reminders with your UPI ID go out on schedule until you mark them paid.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="intro">You keep working in a Google Sheet. PaperChase does the follow-up.</p>
+    <ol class="steps">
+      <li><h3>List your clients</h3><p>One row per client with their WhatsApp number and the documents you need.</p></li>
+      <li><h3>Reminders go out</h3><p>Every few days, each client is asked only for what they haven't sent yet. They can reply STOP at any time.</p></li>
+      <li><h3>Files sort themselves</h3><p>Photos and PDFs land in the client's Drive folder. If a file is unclear, the client taps which document it is.</p></li>
+      <li><h3>Work done, client told</h3><p>Mark the row Filed or Admitted and the acknowledgement or confirmation is sent on WhatsApp.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <h2>Set up for your office, priced for one</h2>
+    <p class="intro">Each setup is done for you: WhatsApp number, message approval with Meta, your sheet and Drive folder, and a test run with your own documents list.</p>
+    <div class="who">
+      <article>
+        <h3>CA firms</h3>
+        <p>For ITR season, GST and audit paperwork.</p>
+        <div class="chips"><span>Form 16</span><span>Bank statement</span><span>PAN</span><span>Aadhaar</span><span>26AS / AIS</span><span>Rent receipts</span></div>
+        <div class="price"><strong>₹12,000</strong><span>one-time setup, then ₹1,000 a month for hosting and support</span></div>
+      </article>
+      <article>
+        <h3>Schools and colleges</h3>
+        <p>For admissions, documents and fee collection.</p>
+        <div class="chips"><span>Birth certificate</span><span>Transfer certificate</span><span>Aadhaar</span><span>Photo</span><span>Report card</span><span>Term fees</span></div>
+        <div class="price"><strong>₹25,000</strong><span>one-time setup, then ₹3,000 a month for hosting and support</span></div>
+      </article>
+    </div>
+    <p class="costnote">WhatsApp message charges are paid by you directly to Meta, at cost. A reminder costs about 12 paise in India, so 300 clients reminded three times is roughly ₹100–130 for the whole season. Prices exclude GST.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Your clients' papers stay with you</h2>
+    <p class="intro">PAN cards and bank statements are sensitive. PaperChase is set up so that nobody else holds them.</p>
+    <div class="trust">
+      <div><h3>Your Google Drive</h3><p>Files are saved in your own Drive folder. You control who can open it.</p></div>
+      <div><h3>Your WhatsApp number</h3><p>Messages go out from your firm's or school's verified business number, through Meta's official WhatsApp API.</p></div>
+      <div><h3>Clients can opt out</h3><p>Anyone who replies STOP stops getting reminders straight away, and can reply START to turn them back on.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Questions</h2>
+    <details><summary>Do I need to change software I already use?</summary><p>No. PaperChase works alongside Tally, your ERP or your school software. It only needs a Google Sheet with your client list, which you can paste from Excel.</p></details>
+    <details><summary>Can I keep using my current WhatsApp number?</summary><p>A number connected to the official WhatsApp API usually can't be used in the normal WhatsApp app at the same time, so most offices use a second number for PaperChase. We'll check your options during setup.</p></details>
+    <details><summary>What if a client sends the wrong file or a blurry photo?</summary><p>Every file is saved and logged, so your staff can check it. Change the sheet cell back to Pending and the client will be asked again in the next reminder.</p></details>
+    <details><summary>How long does setup take?</summary><p>Usually two to five days. Most of that is Meta verifying your business and approving the reminder messages.</p></details>
+    <details><summary>Can messages be in Hindi?</summary><p>Yes. Reminders can be sent in English, Hindi or both.</p></details>
+  </div>
+</section>
+
+<section class="final" id="demo-cta">
+  <div class="wrap">
+    <h2>See it with your own documents list</h2>
+    <p class="intro">Book a free 15-minute demo. Bring your list of documents and we'll show you the reminders your clients would get.</p>
+    <a class="btn" href="mailto:hello@irfansiddiqui.com?subject=PaperChase%20demo" data-cta data-final>Book a free demo</a>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer>PaperChase is built and set up by <a href="/">Irfan Siddiqui</a>, Raipur. <a href="mailto:hello@irfansiddiqui.com">hello@irfansiddiqui.com</a></footer>
+</div>
+
+<script>
+/* Set your WhatsApp number (country code, digits only, e.g. "919876543210") to switch every demo button to WhatsApp. */
+const WA_NUMBER = "";
+const WA_TEXT = "Hi, I'd like a free PaperChase demo. I run a ";
+
+(function setupCtas(){
+  if(!WA_NUMBER) { document.querySelectorAll('[data-cta]').forEach(a=>{ if(!a.dataset.final) a.href = "#demo-cta"; }); return; }
+  document.querySelectorAll('[data-cta]').forEach(a=>{
+    a.href = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(WA_TEXT);
+    a.target = "_blank"; a.rel = "noopener";
+  });
+})();
+
+/* ---------------- live demo ---------------- */
+const SCENES = {
+  ca: {
+    head: "Sharma & Associates",
+    sheet: "ITR clients, FY 2025-26",
+    cols: ["Form 16","Bank stmt","PAN"],
+    rows: [
+      ["Rahul Sharma","r","p","p"],
+      ["Priya Mehta","r","p","r"],
+      ["Amit Verma","p","r","n"],
+    ],
+    active: 0,
+    script: [
+      {say:"out", html:"Hi Rahul, this is Sharma &amp; Associates. For your ITR filing we're still waiting for: <b>Bank statement, PAN</b>. Just reply here with a photo or PDF.", status:"Reminder sent: only the 2 missing documents"},
+      {say:"in", html:'<span class="file"><i>PDF</i>hdfc_statement.pdf</span><small>bank statement</small>', status:"File saved to Drive › Rahul Sharma"},
+      {stamp:[0,2]},
+      {say:"out", html:"Received your bank statement, thank you! Still needed: <b>PAN</b>.", status:""},
+      {say:"in", html:'<span class="file img"><i>JPG</i>IMG_2041.jpg</span>', status:"No caption, so the client is asked"},
+      {say:"out", html:'Thanks! Which document is this?<div class="list">Choose</div>'},
+      {say:"in", html:'<span class="pick">PAN</span>', status:"Filed as PAN"},
+      {stamp:[0,3]},
+      {say:"out", html:"That's everything we need, thank you! We'll update you once it's filed.", status:"Rahul is complete"},
+      {say:"out", html:'<span class="file"><i>PDF</i>ITR-V Acknowledgement.pdf</span><small>Your ITR has been filed. Please keep this for your records.</small>', status:"Marked Filed: acknowledgement sent on WhatsApp"},
+    ]
+  },
+  school: {
+    head: "Green Valley School",
+    sheet: "Admissions 2027-28",
+    cols: ["Birth cert.","TC","Aadhaar"],
+    rows: [
+      ["Aarav (Class 3)","p","p","r"],
+      ["Diya (Class 1)","r","n","r"],
+      ["Kabir (Class 6)","r","p","p"],
+    ],
+    active: 0,
+    script: [
+      {say:"out", html:"Namaste Mr. Verma, this is Green Valley School. For Aarav's admission we still need: <b>Birth certificate, Transfer certificate</b>. Please reply with a photo or PDF.", status:"Reminder sent: only the 2 missing documents"},
+      {say:"in", html:'<span class="file img"><i>JPG</i>birth_certificate.jpg</span>', status:"File saved to Drive › Aarav (Class 3)"},
+      {stamp:[0,1]},
+      {say:"out", html:"Received the birth certificate, thank you! Still needed: <b>Transfer certificate</b>.", status:""},
+      {say:"in", html:'<span class="file"><i>PDF</i>scan(3).pdf</span>', status:"Only one document missing, so it's filed as TC"},
+      {stamp:[0,2]},
+      {say:"out", html:"Received the transfer certificate. That's everything, thank you!", status:"Aarav is complete"},
+      {say:"out", html:"Mr. Verma, the first term fee of <b>₹18,500</b> is due to Green Valley School. You can pay using UPI ID greenvalley@okhdfcbank.", status:"Fee reminder sent until marked Paid"},
+    ]
+  }
+};
+
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const phone = document.getElementById("phone");
+const table = document.getElementById("sheet");
+const statusEl = document.getElementById("status");
+let mode = "ca", timers = [];
+
+const TAG = {p:['p','Pending'], r:['r','Received'], n:['n','N/A']};
+
+function drawSheet(sc){
+  document.getElementById("phoneHead").textContent = sc.head;
+  document.getElementById("sheetName").textContent = sc.sheet;
+  let h = "<thead><tr><th scope='col'>Client</th>" + sc.cols.map(c=>`<th scope='col'>${c}</th>`).join("") + "</tr></thead><tbody>";
+  sc.rows.forEach((r,i)=>{
+    h += `<tr${i===sc.active?' class="active"':''}><td>${r[0]}</td>` +
+      r.slice(1).map((v,j)=>`<td class="cell" data-r="${i}" data-c="${j+1}"><span class="tag ${TAG[v][0]}">${TAG[v][1]}</span></td>`).join("") + "</tr>";
+  });
+  table.innerHTML = h + "</tbody>";
+}
+
+function stamp(r,c,animate){
+  const td = table.querySelector(`td[data-r="${r}"][data-c="${c}"]`);
+  if(!td) return;
+  td.innerHTML = '<span class="tag r">Received</span>' + (animate ? '<span class="stampmark" aria-hidden="true"><b>RECEIVED</b></span>' : '');
+  if(animate) setTimeout(()=>{ const s=td.querySelector('.stampmark'); if(s) s.remove(); }, 1600);
+}
+
+function bubble(step){
+  const d = document.createElement("div");
+  d.className = "msg " + step.say;
+  d.innerHTML = step.html;
+  phone.appendChild(d);
+  while(phone.scrollHeight > phone.clientHeight + 4 && phone.children.length > 2){ phone.children[1].remove(); }
+}
+
+function play(){
+  timers.forEach(clearTimeout); timers = [];
+  const sc = SCENES[mode];
+  phone.querySelectorAll(".msg").forEach(m=>m.remove());
+  statusEl.textContent = "";
+  drawSheet(sc);
+  if(reduce){
+    sc.script.forEach(s=>{ if(s.stamp) stamp(s.stamp[0], s.stamp[1], false); });
+    sc.script.slice(-3).forEach(s=>{ if(s.say) bubble(s); });
+    statusEl.textContent = sc.script[sc.script.length-1].status || "";
+    return;
+  }
+  let t = 500;
+  sc.script.forEach(s=>{
+    timers.push(setTimeout(()=>{
+      if(s.stamp) stamp(s.stamp[0], s.stamp[1], true);
+      if(s.say) bubble(s);
+      if(s.status !== undefined && s.status !== "") statusEl.textContent = s.status;
+    }, t));
+    t += s.stamp ? 900 : (s.say === "in" ? 1300 : 1700);
+  });
+}
+
+document.querySelectorAll(".seg button").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    mode = b.dataset.mode;
+    document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed", x===b ? "true":"false"));
+    play();
+  });
+});
+document.getElementById("replay").addEventListener("click", play);
+
+const io = new IntersectionObserver((es)=>{ if(es[0].isIntersecting){ play(); io.disconnect(); } }, {threshold:.35});
+io.observe(document.querySelector(".demo"));
+drawSheet(SCENES[mode]);
+</script>
+</body>
+</html>
