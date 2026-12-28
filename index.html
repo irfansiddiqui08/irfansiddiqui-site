@@ -362,7 +362,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
 /* responsive */
 @media (max-width:980px){
   header.nav ul{display:none}
-  .case,.case:nth-child(even),.ba-grid,.seo-grid,.audit-box{grid-template-columns:1fr}
+  .case,.case:nth-child(even),.ba-grid,.seo-grid,.audit-box{grid-template-columns:minmax(0,1fr)}
   .case:nth-child(even) .case-visual{order:0}
   .svc{grid-template-columns:1fr;gap:1rem}
   .price-grid{grid-template-columns:1fr}
@@ -379,6 +379,18 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
   .hb-hero{grid-template-columns:1fr}.hb-hero .bricks{display:none}
   header.nav .btn{display:none}
   .enquiry{grid-template-columns:1fr}
+}
+/* small phones: keep the concept mockups' text inside their tiles */
+@media (max-width:480px){
+  .case .cs-nav{padding:14px 18px;gap:10px}
+  .case .cs-nav .call{padding:7px 11px;font-size:12px;white-space:nowrap}
+  .case .cs-nav b{font-size:clamp(13px,4vw,16px)}
+  .cl-hero .copy{top:10%;max-width:68%}
+  .cl-stats div{padding:12px 8px;font-size:clamp(10px,3vw,11px)}
+  .cl-stats b{font-size:13px}
+  .hb-cards{gap:8px;padding:12px 14px 16px}
+  .hb-cards div{padding:9px 8px;font-size:11px}
+  .hb-cards b{font-size:clamp(10.5px,3.3vw,12px);line-height:1.25;letter-spacing:-.01em}
 }
 </style>
 </head>
